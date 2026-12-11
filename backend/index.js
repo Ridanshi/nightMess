@@ -326,6 +326,17 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
 
 
+// Queries the database so an external pinger also keeps the Atlas free cluster from pausing
+app.get("/health", async (req, res) => {
+  try {
+    await mongoose.connection.db.admin().ping();
+    res.json({ status: 'ok' });
+  } catch (e) {
+    console.error("Health check failed:", e);
+    res.status(503).json({ status: 'database unavailable' });
+  }
+});
+
 app.post("/check_login", async (req, res) => {
     try {
         const em = req.body.email;
